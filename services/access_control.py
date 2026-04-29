@@ -4,7 +4,10 @@ from models.appointment import Appointment
 from models.candidate import Candidate
 from models.room import InterviewRoom
 from config import ACCESS_CONTROL_CONFIG
+from database import db
 import logging
+import uuid
+import random
 
 logger = logging.getLogger(__name__)
 
@@ -55,8 +58,6 @@ class AccessControl:
     @staticmethod
     def verify_access(room_id: int, access_token: str, 
                       candidate_id: Optional[int] = None) -> Tuple[bool, str, Optional[Appointment]]:
-        from database import db
-        
         conn = db.connect()
         cursor = conn.cursor()
         
@@ -115,8 +116,6 @@ class AccessControl:
     
     @staticmethod
     def _log_access(appointment_id: int, access_type: str, status: str = 'success'):
-        from database import db
-        
         conn = db.connect()
         cursor = conn.cursor()
         
@@ -155,8 +154,6 @@ class AccessControl:
     
     @staticmethod
     def grant_access_for_upcoming(hours: int = 24) -> int:
-        from datetime import timedelta
-        
         now = datetime.now()
         cutoff = now + timedelta(hours=hours)
         
@@ -178,8 +175,6 @@ class AccessControl:
     
     @staticmethod
     def revoke_access_for_expired() -> int:
-        from database import db
-        
         conn = db.connect()
         cursor = conn.cursor()
         
@@ -205,8 +200,5 @@ class AccessControl:
     
     @staticmethod
     def generate_access_token() -> str:
-        import uuid
-        import random
-        
         chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
         return ''.join(random.choices(chars, k=8))

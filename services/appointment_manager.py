@@ -79,7 +79,7 @@ class AppointmentManager:
         if not appointment:
             return False, "预约不存在"
         
-        if appointment.status != 'confirmed':
+        if appointment.status not in ['pending', 'confirmed']:
             return False, f"预约状态为{appointment.status}，无法签到"
         
         success = appointment.check_in()

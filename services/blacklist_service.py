@@ -4,6 +4,7 @@ from models.blacklist import Blacklist
 from models.candidate import Candidate
 from models.appointment import Appointment
 from config import BLACKLIST_CONFIG
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -166,8 +167,6 @@ class BlacklistService:
     
     @staticmethod
     def auto_release_expired() -> int:
-        from database import db
-        
         conn = db.connect()
         cursor = conn.cursor()
         

@@ -32,13 +32,27 @@ class Appointment:
         self.updated_at: Optional[datetime] = None
     
     @staticmethod
+    def _generate_unique_access_token(conn) -> str:
+        max_attempts = 10
+        for _ in range(max_attempts):
+            token = str(uuid.uuid4())[:8].upper()
+            cursor = conn.cursor()
+            cursor.execute('''
+                SELECT id FROM appointments WHERE access_token = ? 
+                AND status IN ('pending', 'confirmed', 'in_progress')
+            ''', (token,))
+            if cursor.fetchone() is None:
+                return token
+        return datetime.now().strftime('%H%M%S') + str(uuid.uuid4())[:2].upper()
+    
+    @staticmethod
     def create(room_id: int, candidate_id: int, date: date, 
                start_time: time, end_time: time) -> "Appointment":
         conn = db.connect()
+        
+        access_token = Appointment._generate_unique_access_token(conn)
+        
         cursor = conn.cursor()
-        
-        access_token = str(uuid.uuid4())[:8].upper()
-        
         cursor.execute('''
             INSERT INTO appointments (room_id, candidate_id, date, start_time, end_time, 
                                       status, access_granted, access_token)

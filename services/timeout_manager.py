@@ -7,8 +7,10 @@ from models.blacklist import Blacklist
 from config import TIMEOUT_CONFIG, BLACKLIST_CONFIG
 from services.notification_service import NotificationService
 from services.access_control import AccessControl
+from database import db
 import logging
 import threading
+import time as time_module
 
 logger = logging.getLogger(__name__)
 
@@ -129,8 +131,6 @@ class TimeoutManager:
     
     @staticmethod
     def revoke_expired_access() -> List[Dict]:
-        from database import db
-        
         conn = db.connect()
         cursor = conn.cursor()
         
@@ -218,8 +218,7 @@ class TimeoutManager:
                 except Exception as e:
                     logger.error(f"超时监控错误: {str(e)}")
                 
-                import time
-                time.sleep(self.check_interval)
+                time_module.sleep(self.check_interval)
         
         self._thread = threading.Thread(target=monitor_loop, daemon=True)
         self._thread.start()

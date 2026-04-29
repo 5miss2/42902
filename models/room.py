@@ -154,13 +154,19 @@ class InterviewRoom:
         if self.status != 'available':
             return False
         
-        from models.appointment import Appointment
+        conn = db.connect()
+        cursor = conn.cursor()
         
-        conflicting = Appointment.get_conflicting_appointments(
-            self.id, appointment_date, start_time, end_time
-        )
+        cursor.execute('''
+            SELECT id FROM appointments 
+            WHERE room_id = ? 
+            AND date = ?
+            AND status IN ('pending', 'confirmed', 'in_progress')
+            AND NOT (end_time <= ? OR start_time >= ?)
+        ''', (self.id, appointment_date.isoformat(),
+              start_time.strftime('%H:%M'), end_time.strftime('%H:%M')))
         
-        return len(conflicting) == 0
+        return cursor.fetchone() is None
     
     def to_dict(self) -> Dict:
         return {

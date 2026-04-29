@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Optional, List, Dict
 from database import db
 
@@ -24,7 +24,7 @@ class Blacklist:
         cursor = conn.cursor()
         
         start_date = date.today()
-        end_date = None if is_permanent else start_date.replace(day=start_date.day + ban_days) if start_date.day + ban_days <= 31 else start_date
+        end_date = None if is_permanent else start_date + timedelta(days=ban_days)
         
         cursor.execute('''
             INSERT INTO blacklist (candidate_id, reason, start_date, end_date, is_permanent, status)
