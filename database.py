@@ -69,6 +69,7 @@ class Database:
                 check_out_time TIMESTAMP,
                 access_granted INTEGER DEFAULT 0,
                 access_token TEXT,
+                cancel_reason TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (room_id) REFERENCES interview_rooms (id),
